@@ -130,6 +130,7 @@ Im Options-Array lässt sich unter `_echartsAddon` steuern, was das AddOn vor de
 | `dataTable` | `true` oder Beschriftung: aufklappbare Datentabelle unter dem Diagramm |
 | `paletteFromCss` | Liste von CSS-Variablen, z. B. `['--brand-1', '--brand-2']` – Farben aus dem Theme |
 | `drilldown` | Verschachtelte Diagramme: `['levels' => ['root' => ['title' => …, 'categories' => […], 'values' => […], 'children' => ['a', null, …]], 'a' => [… , 'type' => 'pie']]]`. Ein Klick auf einen Wert mit Unterebene öffnet sie (animiert), eine Pfadleiste aus Knöpfen über dem Diagramm führt zurück. Optional `root`, `type`, `pathLabel`, `showRootPath`. |
+| `views`, `viewsLabel` | Mehrere Ansichten derselben Daten mit Umschaltknöpfen: `[['label' => 'Karte', 'option' => […]], ['label' => 'Rangliste', 'option' => […]]]`. In `option` steht nur der Unterschied zu den gemeinsamen Optionen. Gleiche Namen der Datenpunkte, gleiche Reihen-`id` und `universalTransition` ergeben einen animierten Übergang (Morph). |
 | `startInViewport` | Animation erst, wenn das Diagramm sichtbar wird |
 | `renderer` | `'svg'` statt Canvas |
 

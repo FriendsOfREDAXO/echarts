@@ -211,3 +211,6 @@ echarts_gallery_hierarchy_desc = Areas and their sub-areas, on the left as block
 echarts_gallery_drilldown_desc = Click a column: the chart opens the level below – from area to programme down to single measures. The bar at the top leads back, also with the keyboard.
 echarts_gallery_sankey_desc = Shows where something comes from and where it goes – for example funds, visitors or requests. Hover over a flow to highlight it.
 echarts_gallery_responsive_desc = The chart adapts: on a phone the legend moves down and the labels are rotated so everything stays readable.
+echarts_gallery_morph_title = Map ↔ ranking
+echarts_gallery_morph_desc = The same figures as a map and as a sorted ranking – clicking the buttons turns the regions into bars and back. The map shows where something is, the ranking who is ahead.
+echarts_gallery_morph_dev = <code>_echartsAddon.views</code>: a list of views with <code>label</code> and <code>option</code> (only what differs from the shared options). Same data point names, the same series <code>id</code> and <code>universalTransition</code> create the morph; works the same with <code>ChartRenderer::map('world')</code> and countries.

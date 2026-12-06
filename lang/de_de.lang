@@ -211,3 +211,6 @@ echarts_gallery_hierarchy_desc = Bereiche und ihre Unterbereiche, links als Flä
 echarts_gallery_drilldown_desc = Klicken Sie auf eine Säule: Das Diagramm öffnet die Ebene darunter – vom Bereich zum Programm bis zu den einzelnen Maßnahmen. Über die Leiste oben geht es wieder zurück, auch mit der Tastatur.
 echarts_gallery_sankey_desc = Zeigt, woher etwas kommt und wohin es geht – zum Beispiel Mittel, Besucher oder Anfragen. Fahren Sie über einen Strom, um ihn hervorzuheben.
 echarts_gallery_responsive_desc = Das Diagramm passt sich an: Auf dem Handy rückt die Legende nach unten und die Beschriftungen werden gedreht, damit alles lesbar bleibt.
+echarts_gallery_morph_title = Karte ↔ Rangliste
+echarts_gallery_morph_desc = Dieselben Zahlen einmal als Karte, einmal als sortierte Rangliste – ein Klick auf die Knöpfe verwandelt die Regionen in Balken und zurück. Die Karte zeigt, wo etwas ist, die Rangliste, wer vorne liegt.
+echarts_gallery_morph_dev = <code>_echartsAddon.views</code>: Liste von Ansichten mit <code>label</code> und <code>option</code> (nur der Unterschied zu den gemeinsamen Optionen). Gleiche Namen der Datenpunkte, gleiche Reihen-<code>id</code> und <code>universalTransition</code> ergeben den Morph; funktioniert genauso mit <code>ChartRenderer::map('world')</code> und Ländern.

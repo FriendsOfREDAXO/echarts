@@ -245,3 +245,41 @@ body.rex-theme-dark .rex-echarts-metric {
 .rex-echarts-drill-sep {
   opacity: 0.6;
 }
+
+/* Ansichten umschalten (_echartsAddon.views) */
+.rex-echarts-views {
+  display: inline-flex;
+  flex-wrap: wrap;
+  margin-bottom: 0.5rem;
+}
+
+.rex-echarts-views button {
+  padding: 0.3rem 0.9rem;
+  border: 1px solid #c6cdd5;
+  background: #fff;
+  color: #344054;
+  cursor: pointer;
+}
+
+.rex-echarts-views button + button {
+  border-left: 0;
+}
+
+.rex-echarts-views button:first-child {
+  border-radius: 4px 0 0 4px;
+}
+
+.rex-echarts-views button:last-child {
+  border-radius: 0 4px 4px 0;
+}
+
+.rex-echarts-views button[aria-pressed="true"] {
+  background: #1f4f7a;
+  border-color: #1f4f7a;
+  color: #fff;
+}
+
+.rex-echarts-views button:focus-visible {
+  outline: 2px solid #1f4f7a;
+  outline-offset: 2px;
+}

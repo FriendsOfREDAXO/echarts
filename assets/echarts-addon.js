@@ -967,6 +967,72 @@
     return { show: show };
   }
 
+  /**
+   * Mehrere Ansichten derselben Daten mit Umschaltknöpfen, z. B. Karte ↔ Rangliste:
+   * _echartsAddon.views = [{ label: 'Karte', option: {…} }, { label: 'Rangliste', option: {…} }], viewsLabel: '…'
+   * Gemeinsames (Titel, Tooltip, Farben) steht in den Optionen, je Ansicht nur der Unterschied. Gleiche Namen der
+   * Datenpunkte + universalTransition in den Reihen ergeben den animierten Übergang (Morph).
+   */
+  function createViews(element, chart, options, addonMeta, formatter) {
+    var views = Array.isArray(addonMeta.views) ? addonMeta.views.filter(function (view) {
+      return view && typeof view === 'object' && view.option && typeof view.option === 'object';
+    }) : [];
+    if (views.length < 2) {
+      return null;
+    }
+    var base = {};
+    Object.keys(options).forEach(function (key) {
+      base[key] = options[key];
+    });
+
+    function build(index) {
+      var option = {};
+      Object.keys(base).forEach(function (key) {
+        option[key] = base[key];
+      });
+      var extra = JSON.parse(JSON.stringify(views[index].option));
+      Object.keys(extra).forEach(function (key) {
+        option[key] = extra[key] && typeof extra[key] === 'object' && !Array.isArray(extra[key]) && base[key] && typeof base[key] === 'object' && !Array.isArray(base[key])
+          ? Object.assign({}, base[key], extra[key])
+          : extra[key];
+      });
+      applyNumberLocale(option, formatter);
+      return option;
+    }
+
+    var group = document.createElement('div');
+    group.className = 'rex-echarts-views';
+    group.setAttribute('role', 'group');
+    group.setAttribute('aria-label', typeof addonMeta.viewsLabel === 'string' ? addonMeta.viewsLabel : 'View');
+    var buttons = views.map(function (view, index) {
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = String(view.label || index + 1);
+      button.setAttribute('aria-pressed', index === 0 ? 'true' : 'false');
+      button.addEventListener('click', function () {
+        if (button.getAttribute('aria-pressed') === 'true') {
+          return;
+        }
+        buttons.forEach(function (other) {
+          other.setAttribute('aria-pressed', other === button ? 'true' : 'false');
+        });
+        chart.setOption(build(index), true);
+        if (addonMeta.dataTable) {
+          appendDataTable(element, chart, addonMeta, formatter);
+        }
+      });
+      group.appendChild(button);
+      return button;
+    });
+    element.parentNode.insertBefore(group, element);
+
+    var first = build(0);
+    Object.keys(first).forEach(function (key) {
+      options[key] = first[key];
+    });
+    return group;
+  }
+
   function initChartElement(element) {
     if (!element || element.dataset.echartsInitialized === '1' || element.dataset.echartsInitialized === 'pending') {
       return;
@@ -1027,6 +1093,7 @@
     var chart = window.echarts.init(element, null, initOpts);
     applyAddonToolboxFeatures(options, chart);
     createDrilldown(element, chart, options, addonMeta, formatter);
+    createViews(element, chart, options, addonMeta, formatter);
 
     var renderChart = function () {
       chart.setOption(options);

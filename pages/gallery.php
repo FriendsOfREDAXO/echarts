@@ -72,6 +72,7 @@ $sections = [
     'a11y' => 'echarts_gallery_a11y_title',
     'regionmap' => 'echarts_gallery_regionmap_title',
     'worldmap' => 'echarts_gallery_worldmap_title',
+    'morph' => 'echarts_gallery_morph_title',
     'metrics' => 'echarts_gallery_metrics_title',
     'calendar' => 'echarts_gallery_calendar_title',
     'ranking' => 'echarts_gallery_ranking_title',
@@ -229,6 +230,38 @@ $worldOptions = [
     ]],
 ];
 $show('worldmap', ChartRenderer::render($worldOptions, 460), $code($worldOptions, 460));
+
+/* 5b – Karte ↔ Rangliste (Morph) ------------------------------------------------------------------ */
+$sorted = $stateValues;
+asort($sorted);
+$morphItems = array_map(static fn (string $name, int $value): array => ['name' => $name, 'value' => $value], array_keys($sorted), $sorted);
+$morphOptions = [
+    '_echartsAddon' => [
+        'maps' => [ChartRenderer::map('de-bundeslaender')],
+        'numberLocale' => $intl,
+        'viewsLabel' => $t('Darstellung', 'View'),
+        'views' => [
+            ['label' => $t('Karte', 'Map'), 'option' => [
+                'series' => [['id' => 'values', 'type' => 'map', 'map' => 'de-bundeslaender', 'roam' => false,
+                    'layoutCenter' => ['50%', '55%'], 'layoutSize' => '90%', 'animationDurationUpdate' => 1000, 'universalTransition' => true,
+                    'itemStyle' => ['borderColor' => '#fff'], 'emphasis' => ['label' => ['show' => false], 'itemStyle' => ['areaColor' => '#e69f00']],
+                    'data' => $morphItems]],
+            ]],
+            ['label' => $t('Rangliste', 'Ranking'), 'option' => [
+                'grid' => ['left' => 10, 'right' => 40, 'top' => 50, 'bottom' => 10, 'containLabel' => true],
+                'xAxis' => ['type' => 'value'],
+                'yAxis' => ['type' => 'category', 'data' => array_keys($sorted), 'axisLabel' => ['interval' => 0]],
+                'series' => [['id' => 'values', 'type' => 'bar', 'animationDurationUpdate' => 1000, 'universalTransition' => true,
+                    'label' => ['show' => true, 'position' => 'right'], 'data' => $morphItems]],
+            ]],
+        ],
+    ],
+    'title' => ['text' => $t('Einrichtungen je Bundesland', 'Facilities per state')],
+    'tooltip' => ['trigger' => 'item'],
+    'visualMap' => ['min' => 0, 'max' => 80, 'right' => 10, 'bottom' => 10, 'orient' => 'vertical', 'calculable' => false, 'seriesIndex' => 0,
+        'inRange' => ['color' => ['#c6dbef', '#0072b2']]],
+];
+$show('morph', ChartRenderer::render($morphOptions, 520), $code($morphOptions, 520, '// ' . $t('Gleiche Namen + gleiche Reihen-ID + universalTransition = animierter Übergang', 'Same names + same series ID + universalTransition = animated transition') . "\n\n"));
 
 /* 6 – Kennzahl-Kacheln --------------------------------------------------------------------------- */
 $months = $isDe ? ['Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'] : ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];

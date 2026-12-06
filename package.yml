@@ -1,5 +1,5 @@
 package: echarts
-version: '1.0.0'
+version: '1.1.0'
 author: 'Friends Of REDAXO'
 supportpage: 'https://github.com/FriendsOfREDAXO'
 license: MIT
@@ -17,8 +17,11 @@ page:
   subpages:
     settings:
       title: 'translate:echarts_settings'
+      perm: admin
     demo:
       title: 'translate:echarts_demo'
+    gallery:
+      title: 'translate:echarts_gallery'
     readme:
       title: 'translate:echarts_readme'
       subPath: README.md

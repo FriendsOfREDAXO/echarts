@@ -75,8 +75,9 @@ if (!\rex::isBackend()) {
         };
 
         $css = '<link rel="stylesheet" href="' . $assetUrl('echarts-addon.css') . '">' . "\n";
-        $js = '<script defer src="' . $assetUrl('echarts.min.js') . '"></script>' . "\n"
-            . '<script defer src="' . $assetUrl('echarts-addon.js') . '"></script>' . "\n";
+        $nonce = method_exists(\rex_response::class, 'getNonce') ? ' nonce="' . \rex_response::getNonce() . '"' : '';
+        $js = '<script defer' . $nonce . ' src="' . $assetUrl('echarts.min.js') . '"></script>' . "\n"
+            . '<script defer' . $nonce . ' src="' . $assetUrl('echarts-addon.js') . '"></script>' . "\n";
 
         $subject = str_replace('</head>', $css . '</head>', $subject);
         $subject = str_replace('</body>', $js . '</body>', $subject);

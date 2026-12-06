@@ -90,3 +90,125 @@ body.rex-theme-dark .rex-echarts-yform-preview {
     background: #1f2933;
   }
 }
+
+/* Kennzahl-Kacheln (ChartRenderer::metric) */
+.rex-echarts-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+}
+
+.rex-echarts-metric {
+  --rex-echarts-metric-bg: #fff;
+  --rex-echarts-metric-border: #d7dce0;
+  --rex-echarts-metric-up: #1a7f37;
+  --rex-echarts-metric-down: #b42318;
+  border: 1px solid var(--rex-echarts-metric-border);
+  border-radius: 6px;
+  padding: 0.75rem 1rem 0.5rem;
+  background: var(--rex-echarts-metric-bg);
+}
+
+.rex-echarts-metric-label {
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+
+.rex-echarts-metric-value {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+
+.rex-echarts-metric-change {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.rex-echarts-metric-change.is-up {
+  color: var(--rex-echarts-metric-up);
+}
+
+.rex-echarts-metric-change.is-down {
+  color: var(--rex-echarts-metric-down);
+}
+
+.rex-echarts-chart.rex-echarts-sparkline {
+  min-height: 0;
+  margin-top: 0.25rem;
+}
+
+/* Datentabelle unter dem Diagramm (_echartsAddon.dataTable) */
+.rex-echarts-datatable {
+  margin: 0.5rem 0 1rem;
+}
+
+.rex-echarts-datatable > summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.rex-echarts-datatable-scroll {
+  overflow-x: auto;
+  margin-top: 0.5rem;
+}
+
+.rex-echarts-datatable table {
+  border-collapse: collapse;
+  min-width: 50%;
+}
+
+.rex-echarts-datatable th,
+.rex-echarts-datatable td {
+  padding: 0.3rem 0.6rem;
+  border-bottom: 1px solid rgba(127, 127, 127, 0.3);
+  text-align: left;
+}
+
+.rex-echarts-datatable td {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Galerie: Beispielpalette als CSS-Variablen (paletteFromCss), farbenblind-freundlich (Okabe-Ito) */
+.echarts-gallery {
+  --echarts-gallery-1: #0072b2;
+  --echarts-gallery-2: #e69f00;
+  --echarts-gallery-3: #009e73;
+  --echarts-gallery-4: #cc79a7;
+  --echarts-gallery-5: #56b4e9;
+  --echarts-gallery-6: #d55e00;
+}
+
+.echarts-gallery .panel {
+  margin-bottom: 20px;
+}
+
+.echarts-gallery pre {
+  font-size: 12px;
+  max-height: 420px;
+  overflow: auto;
+}
+
+.echarts-gallery-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+body.rex-theme-dark .rex-echarts-metric {
+  --rex-echarts-metric-bg: #1f2b38;
+  --rex-echarts-metric-border: #3f5062;
+  --rex-echarts-metric-up: #4ade80;
+  --rex-echarts-metric-down: #f87171;
+}
+
+@media (prefers-color-scheme: dark) {
+  body.rex-has-theme:not(.rex-theme-light) .rex-echarts-metric {
+    --rex-echarts-metric-bg: #1f2b38;
+    --rex-echarts-metric-border: #3f5062;
+    --rex-echarts-metric-up: #4ade80;
+    --rex-echarts-metric-down: #f87171;
+  }
+}

@@ -1,7 +1,17 @@
 # Changelog
 
-## Unreleased
+## 1.1.0 (2026-12-06)
 
+- Neue Backend-Seite **Galerie**: allgemeine Bausteine mit kopierbarem Code – Tabelle → Diagramm, gestapelt/gruppiert, Barrierefreiheit, Regionenkarte aus eigener GeoJSON mit Standorten, Weltkarte, Kennzahl-Kacheln, Kalender-Heatmap, Rangliste mit langen Beschriftungen, Donut mit Summe, Fortschritt als Ring und Balken, Treemap/Sunburst, Sankey, responsive Media Queries
+- `_echartsAddon.table`: Diagramm aus einer HTML-Tabelle im Inhalt (Tabelle bleibt als Alternative)
+- `_echartsAddon.maps` + `ChartRenderer::map()`: GeoJSON-Karten per URL laden und registrieren; Weltkarte `world` (Natural Earth, gemeinfrei) mitgeliefert
+- `_echartsAddon.numberLocale` / `numberFormat`: Zahlen per `Intl.NumberFormat` in Tooltip, Achsen, Beschriftungen und Datentabelle
+- `_echartsAddon.a11y` (ARIA-Beschreibung, Decal-Muster) und `_echartsAddon.dataTable` (aufklappbare Datentabelle)
+- `_echartsAddon.paletteFromCss`: Farben aus CSS-Variablen
+- `ChartRenderer::metric()`: Kennzahl-Kachel mit Veränderung und Sparkline
+- Keine Animation bei `prefers-reduced-motion: reduce`
+- Frontend-Skripte mit CSP-Nonce (`rex_response::getNonce()`)
+- Einstellungen nur noch für Admins: Benutzer mit dem Recht `echarts[]` (z. B. Redakteure) sehen Demo, Galerie und Readme
 - Node-basiertes Vendor-Tooling ergänzt (`package.json`, `scripts/sync-echarts-vendor.mjs`)
 - `echarts.min.js` kann nun per `npm` oder `pnpm` aktualisiert und in `assets/` synchronisiert werden
 - `assets/echarts.vendor-version.txt` dokumentiert die verwendete Vendor-Version

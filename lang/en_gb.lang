@@ -166,3 +166,30 @@ echarts_demo_example_fvn_desc = Example rendering of FVN football circles using 
 echarts_demo_example_fvn_note = Note: This is a data-driven approximation based on assigned places/district names. Use official FVN boundary data for legally exact borders.
 echarts_demo_fvn_chart_title = FVN football circles (approximation)
 echarts_demo_fvn_series_title = Clubs per FVN circle
+
+echarts_gallery = Gallery
+echarts_gallery_intro = General building blocks for websites and backend dashboards – each with copyable code. New in 1.1: data from an HTML table (<code>_echartsAddon.table</code>), maps from GeoJSON files (<code>maps</code> + <code>ChartRenderer::map()</code>), number format per language (<code>numberLocale</code>), accessibility (<code>a11y</code>, <code>dataTable</code>), colours from CSS variables (<code>paletteFromCss</code>) and metric tiles (<code>ChartRenderer::metric()</code>). With “reduce motion” enabled in the operating system, all charts render without animation.
+echarts_gallery_table_title = Chart from an HTML table
+echarts_gallery_table_desc = Editors maintain an ordinary table; the chart reads it when displayed (first row = series, first column = categories, numbers in German or English format). The table stays in the content – as an alternative for screen readers and without JavaScript. <code>tableStack</code> stacks, <code>tableHorizontal</code> rotates, <code>tableSeriesType</code> selects <code>bar</code> or <code>line</code>.
+echarts_gallery_stacked_title = Stacked areas with total, grouped columns
+echarts_gallery_stacked_desc = Stacked shows shares and overall development (the dashed total line makes the sum readable); grouped is better for directly comparing a few years.
+echarts_gallery_a11y_title = Accessibility
+echarts_gallery_a11y_desc = <code>a11y</code> enables the ECharts ARIA description (own text via <code>description</code>) and patterns (decals), so series are not distinguished by colour alone. <code>dataTable</code> adds a collapsible table – reachable by keyboard, since the chart itself is a graphic without focus. The colours (Okabe-Ito) remain distinguishable with colour vision deficiencies; with “reduce motion” the animation is dropped automatically.
+echarts_gallery_regionmap_title = Region map from your own GeoJSON file with locations
+echarts_gallery_regionmap_desc = Any GeoJSON file can be used (store it locally, no external services): <code>ChartRenderer::map(name, url)</code> loads it when displayed. Values are matched by name or, via <code>nameProperty</code>, by an ID property. Points (locations) are a <code>scatter</code> series with [longitude, latitude, value] on the same map. Mouse wheel and dragging zoom and pan.
+echarts_gallery_worldmap_title = World map by country (ISO code)
+echarts_gallery_worldmap_desc = Included: <code>world</code> (Natural Earth 1:110m, public domain) with the properties <code>name</code> (English), <code>name_de</code> and <code>iso3</code>. Matched here via <code>nameProperty =&gt; 'iso3'</code>; the country name comes from <code>tooltip</code> per data point.
+echarts_gallery_metrics_title = Metric tiles with trend
+echarts_gallery_metrics_desc = <code>ChartRenderer::metric()</code> for dashboards: a big number (formatted for the backend language), change against the previous value and a small trend line. <code>invert</code> for values where less is better.
+echarts_gallery_calendar_title = Calendar heatmap
+echarts_gallery_calendar_desc = Activity per day over a year – events, sign-ups, posts. Weekdays and months can be translated via <code>nameMap</code>.
+echarts_gallery_ranking_title = Ranking with long labels
+echarts_gallery_ranking_desc = Horizontal bars, sorted descending; long terms wrap via <code>axisLabel.width</code> and <code>overflow =&gt; 'break'</code> instead of being cut off.
+echarts_gallery_progress_title = Donut with total, target attainment as ring and bars
+echarts_gallery_progress_desc = The total sits in the centre as the title. Progress is shown as a ring (gauge without pointer) or as bars with a background – easier to read than a speedometer.
+echarts_gallery_hierarchy_title = Hierarchies: treemap and sunburst
+echarts_gallery_hierarchy_desc = Areas and sub-areas from the same data (<code>children</code>). Treemap: clicking zooms into an area, the breadcrumb leads back.
+echarts_gallery_sankey_title = Flows: Sankey
+echarts_gallery_sankey_desc = Shows where funds (or visitors, requests …) come from and where they go. Nodes are connected by name; hovering highlights the related flows.
+echarts_gallery_responsive_title = Responsive: a different layout on narrow screens
+echarts_gallery_responsive_desc = ECharts' own media queries (<code>baseOption</code> + <code>media</code>): below 600 px the legend moves to the bottom and labels are rotated and truncated. Make the window narrower to try it.

@@ -532,6 +532,303 @@
     observer.observe(element);
   }
 
+  /* ---------- Karten (GeoJSON per URL), Tabellen, Zahlenformat, Barrierefreiheit ---------- */
+
+  var mapRequests = {};
+
+  function loadMap(def) {
+    if (!def || typeof def.name !== 'string' || typeof def.url !== 'string' || def.name === '' || def.url === '') {
+      return Promise.resolve();
+    }
+    if (typeof window.echarts.getMap === 'function' && window.echarts.getMap(def.name)) {
+      return Promise.resolve();
+    }
+    if (!mapRequests[def.name]) {
+      mapRequests[def.name] = fetch(def.url, { credentials: 'same-origin' })
+        .then(function (response) {
+          if (!response.ok) {
+            throw new Error('ECharts map "' + def.name + '": HTTP ' + response.status);
+          }
+          return response.json();
+        })
+        .then(function (geoJson) {
+          window.echarts.registerMap(def.name, geoJson);
+        })
+        .catch(function (error) {
+          delete mapRequests[def.name];
+          throw error;
+        });
+    }
+    return mapRequests[def.name];
+  }
+
+  function prefersReducedMotion() {
+    return typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
+  function resolveLocale(addonMeta) {
+    if (typeof addonMeta.numberLocale === 'string' && addonMeta.numberLocale !== '') {
+      return addonMeta.numberLocale;
+    }
+    var lang = document.documentElement.getAttribute('lang');
+    return lang ? lang : undefined;
+  }
+
+  function usesDecimalComma(locale) {
+    try {
+      return (1.5).toLocaleString(locale).indexOf(',') !== -1;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function parseNumber(text, decimalComma) {
+    var value = String(text || '').replace(/[^0-9,.\-]/g, '');
+    if (value === '' || value === '-') {
+      return null;
+    }
+    value = decimalComma ? value.replace(/\./g, '').replace(',', '.') : value.replace(/,/g, '');
+    var number = Number(value);
+    return isFinite(number) ? number : null;
+  }
+
+  function cellText(cell) {
+    return (cell.textContent || '').replace(/\s+/g, ' ').trim();
+  }
+
+  /** Erste Zeile = Spaltennamen, erste Spalte = Kategorien, übrige Zellen = Zahlen (tfoot wird ignoriert). */
+  function tableToSource(table, decimalComma) {
+    var headRow = table.tHead && table.tHead.rows.length ? table.tHead.rows[0] : table.rows[0];
+    if (!headRow) {
+      return null;
+    }
+    var source = [Array.prototype.map.call(headRow.cells, cellText)];
+    var bodies = table.tBodies.length ? Array.prototype.slice.call(table.tBodies) : [table];
+    bodies.forEach(function (body) {
+      Array.prototype.forEach.call(body.rows, function (row) {
+        if (row === headRow || row.parentNode === table.tFoot) {
+          return;
+        }
+        var cells = Array.prototype.map.call(row.cells, function (cell, index) {
+          return index === 0 ? cellText(cell) : parseNumber(cellText(cell), decimalComma);
+        });
+        if (cells.length > 1) {
+          source.push(cells);
+        }
+      });
+    });
+    return source.length > 1 ? source : null;
+  }
+
+  function applyTableSource(options, addonMeta) {
+    if (typeof addonMeta.table !== 'string' || addonMeta.table === '') {
+      return;
+    }
+    var table = document.querySelector(addonMeta.table);
+    if (!table || table.tagName !== 'TABLE') {
+      return;
+    }
+    var source = tableToSource(table, usesDecimalComma(resolveLocale(addonMeta)));
+    if (!source) {
+      return;
+    }
+    options.dataset = { source: source };
+
+    if (Array.isArray(options.series) && options.series.length > 0) {
+      return;
+    }
+    var type = typeof addonMeta.tableSeriesType === 'string' ? addonMeta.tableSeriesType : 'bar';
+    var horizontal = addonMeta.tableHorizontal === true;
+    options.series = [];
+    for (var i = 1; i < source[0].length; i += 1) {
+      var series = { type: type, encode: horizontal ? { y: 0, x: i } : { x: 0, y: i } };
+      if (addonMeta.tableStack) {
+        series.stack = 'total';
+      }
+      if (type === 'line' && addonMeta.tableStack) {
+        series.areaStyle = {};
+      }
+      options.series.push(series);
+    }
+    if (!options.xAxis && !options.yAxis) {
+      options.xAxis = { type: horizontal ? 'value' : 'category' };
+      options.yAxis = { type: horizontal ? 'category' : 'value' };
+    }
+    if (!options.legend) {
+      options.legend = {};
+    }
+    if (!options.tooltip) {
+      options.tooltip = { trigger: 'axis' };
+    }
+  }
+
+  function numberFormatter(addonMeta) {
+    if (!addonMeta.numberLocale && !addonMeta.numberFormat) {
+      return null;
+    }
+    try {
+      var format = new Intl.NumberFormat(resolveLocale(addonMeta), addonMeta.numberFormat || {});
+      return function (value) {
+        return typeof value === 'number' ? format.format(value) : value;
+      };
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function applyNumberLocale(options, formatter) {
+    if (!formatter) {
+      return;
+    }
+    if (options.tooltip && typeof options.tooltip === 'object' && !options.tooltip.formatter && !options.tooltip.valueFormatter) {
+      options.tooltip.valueFormatter = formatter;
+    }
+    (Array.isArray(options.series) ? options.series : []).forEach(function (series) {
+      if (series && series.label && series.label.show && !series.label.formatter && series.type !== 'pie' && series.type !== 'sankey') {
+        series.label.formatter = function (params) {
+          return formatter(plainValue(params.value));
+        };
+      }
+    });
+    ['xAxis', 'yAxis', 'radiusAxis'].forEach(function (key) {
+      var axes = options[key];
+      if (!axes) {
+        return;
+      }
+      (Array.isArray(axes) ? axes : [axes]).forEach(function (axis) {
+        if (axis && axis.type === 'value') {
+          axis.axisLabel = axis.axisLabel || {};
+          if (!axis.axisLabel.formatter) {
+            axis.axisLabel.formatter = formatter;
+          }
+        }
+      });
+    });
+  }
+
+  /** Farben aus CSS-Variablen (z. B. des Themes): paletteFromCss: ['--brand-1', '--brand-2'] */
+  function applyCssPalette(options, addonMeta, element) {
+    if (!Array.isArray(addonMeta.paletteFromCss) || addonMeta.paletteFromCss.length === 0 || typeof window.getComputedStyle !== 'function') {
+      return;
+    }
+    var style = window.getComputedStyle(element);
+    var colors = addonMeta.paletteFromCss.map(function (name) {
+      return String(name).indexOf('--') === 0 ? style.getPropertyValue(name).trim() : '';
+    }).filter(function (value) {
+      return value !== '';
+    });
+    if (colors.length > 0) {
+      options.color = colors;
+    }
+  }
+
+  function applyA11y(options, addonMeta) {
+    if (!addonMeta.a11y) {
+      return;
+    }
+    var aria = options.aria && typeof options.aria === 'object' ? options.aria : {};
+    aria.enabled = true;
+    if (addonMeta.a11y === true || addonMeta.a11y.decal !== false) {
+      aria.decal = aria.decal || { show: true };
+    }
+    if (typeof addonMeta.a11y === 'object' && typeof addonMeta.a11y.description === 'string') {
+      aria.label = aria.label || {};
+      aria.label.description = addonMeta.a11y.description;
+    }
+    options.aria = aria;
+  }
+
+  function plainValue(value) {
+    if (value && typeof value === 'object' && !Array.isArray(value)) {
+      value = value.value;
+    }
+    if (Array.isArray(value)) {
+      return value[value.length - 1];
+    }
+    return value;
+  }
+
+  /** Tabelle aus dem gerenderten Diagramm: Dataset, Kategorie-Achse + Serien, oder Name/Wert-Serien (Kreis, Karte, Treemap). */
+  function chartToRows(option) {
+    var dataset = Array.isArray(option.dataset) ? option.dataset[0] : option.dataset;
+    if (dataset && Array.isArray(dataset.source) && Array.isArray(dataset.source[0])) {
+      return dataset.source;
+    }
+    var series = Array.isArray(option.series) ? option.series : [];
+    var category = null;
+    ['xAxis', 'yAxis'].forEach(function (key) {
+      var axes = Array.isArray(option[key]) ? option[key] : [];
+      axes.forEach(function (axis) {
+        if (!category && axis && axis.type === 'category' && Array.isArray(axis.data)) {
+          category = axis.data;
+        }
+      });
+    });
+    if (category) {
+      var rows = [[''].concat(series.map(function (s) { return s.name || ''; }))];
+      category.forEach(function (label, index) {
+        rows.push([plainValue(label)].concat(series.map(function (s) {
+          return Array.isArray(s.data) ? plainValue(s.data[index]) : '';
+        })));
+      });
+      return rows;
+    }
+    var named = [];
+    series.forEach(function (s) {
+      (Array.isArray(s.data) ? s.data : []).forEach(function (item) {
+        if (item && typeof item === 'object' && item.name !== undefined && item.value !== undefined) {
+          named.push([item.name, plainValue(item.value)]);
+        }
+      });
+    });
+    return named.length ? [['', '']].concat(named) : null;
+  }
+
+  function appendDataTable(element, chart, addonMeta, formatter) {
+    var next = element.nextElementSibling;
+    if (next && next.classList.contains('rex-echarts-datatable')) {
+      next.parentNode.removeChild(next);
+    }
+    var rows = chartToRows(chart.getOption());
+    if (!rows || rows.length < 2) {
+      return;
+    }
+    var label = typeof addonMeta.dataTable === 'string' && addonMeta.dataTable !== ''
+      ? addonMeta.dataTable
+      : (/^de/i.test(document.documentElement.getAttribute('lang') || '') ? 'Daten als Tabelle' : 'Data as table');
+    var details = document.createElement('details');
+    details.className = 'rex-echarts-datatable';
+    var summary = document.createElement('summary');
+    summary.textContent = label;
+    details.appendChild(summary);
+    var wrap = document.createElement('div');
+    wrap.className = 'rex-echarts-datatable-scroll';
+    var table = document.createElement('table');
+    var thead = table.createTHead().insertRow();
+    rows[0].forEach(function (text) {
+      var th = document.createElement('th');
+      th.scope = 'col';
+      th.textContent = text === null || text === undefined ? '' : String(text);
+      thead.appendChild(th);
+    });
+    var tbody = table.createTBody();
+    rows.slice(1).forEach(function (row) {
+      var tr = tbody.insertRow();
+      row.forEach(function (value, index) {
+        var cell = document.createElement(index === 0 ? 'th' : 'td');
+        if (index === 0) {
+          cell.scope = 'row';
+        }
+        var shown = index > 0 && formatter ? formatter(value) : value;
+        cell.textContent = shown === null || shown === undefined ? '' : String(shown);
+        tr.appendChild(cell);
+      });
+    });
+    wrap.appendChild(table);
+    details.appendChild(wrap);
+    element.parentNode.insertBefore(details, element.nextSibling);
+  }
+
   function initChartElement(element) {
     if (!element || element.dataset.echartsInitialized === '1' || element.dataset.echartsInitialized === 'pending') {
       return;
@@ -553,6 +850,35 @@
       delete options._echartsAddon;
     }
 
+    if (prefersReducedMotion()) {
+      options.animation = false;
+    }
+    applyTableSource(options, addonMeta);
+    var formatter = numberFormatter(addonMeta);
+    applyNumberLocale(options, formatter);
+    applyA11y(options, addonMeta);
+    applyCssPalette(options, addonMeta, element);
+
+    var maps = Array.isArray(addonMeta.maps) ? addonMeta.maps : [];
+    if (maps.length > 0) {
+      element.dataset.echartsInitialized = 'pending';
+      Promise.all(maps.map(loadMap))
+        .then(function () {
+          renderChartElement(element, options, addonMeta, formatter);
+        })
+        .catch(function (error) {
+          element.dataset.echartsInitialized = 'error';
+          if (window.console) {
+            window.console.error(error);
+          }
+        });
+      return;
+    }
+
+    renderChartElement(element, options, addonMeta, formatter);
+  }
+
+  function renderChartElement(element, options, addonMeta, formatter) {
     ensureCustomTooltipFormatter(options);
 
     var initOpts = {};
@@ -567,6 +893,9 @@
       chart.setOption(options);
       applyTimelineViewportStart(chart, options, addonMeta, element);
       element.dataset.echartsInitialized = '1';
+      if (addonMeta.dataTable) {
+        appendDataTable(element, chart, addonMeta, formatter);
+      }
     };
 
     var startInViewport = addonMeta && addonMeta.startInViewport === true;

@@ -5,7 +5,7 @@ Dieses AddOn integriert Apache ECharts in REDAXO mit Fokus auf:
 - Builder-Element für gängige Chart-Typen
 - YForm-Value für Chart-Optionen als JSON
 - Nutzung in Modulen und Templates per PHP-Helper
-- Demo-Seite im Backend
+- Demo-Seite und Galerie mit kopierbaren Beispielen im Backend
 
 Projektseite Apache ECharts:
 
@@ -23,6 +23,8 @@ GitHub-Page Inhalt (Doku-Startseite):
   - YForm-Tabelle (Label-/Value-Feld)
 - Optionale volle JSON-Optionen als Override
 - Automatisches Frontend-Asset-Loading bei erkannter Chart-Ausgabe
+- Diagramm aus einer HTML-Tabelle, Karten aus GeoJSON-Dateien (Weltkarte mitgeliefert), Kennzahl-Kacheln
+- Barrierefreiheit: ARIA-Beschreibung, Muster statt nur Farbe, aufklappbare Datentabelle, keine Animation bei „Bewegung reduzieren“
 
 ## Vendor Update (npm/pnpm)
 
@@ -112,6 +114,60 @@ $rows = [
 $options = PresetFactory::fromType('bar', $rows, 'Umsatz 2026');
 echo ChartRenderer::render($options, 380);
 ```
+
+### Zusatzoptionen: `_echartsAddon`
+
+Im Options-Array lässt sich unter `_echartsAddon` steuern, was das AddOn vor dem Rendern ergänzt
+(der Schlüssel wird vor der Übergabe an ECharts entfernt). Beispiele für alles: Backend → Apache ECharts → Galerie.
+
+| Schlüssel | Wirkung |
+|---|---|
+| `table` | CSS-Selektor einer `<table>` im Inhalt: erste Zeile = Reihen, erste Spalte = Kategorien, Zahlen im Format von `numberLocale` bzw. der Seitensprache. Ohne eigene `series` entstehen sie automatisch. Die Tabelle bleibt sichtbar (Alternative ohne JavaScript). |
+| `tableSeriesType`, `tableStack`, `tableHorizontal` | `bar`/`line`, gestapelt, liegend – für die automatisch erzeugten Reihen |
+| `maps` | Liste von Karten `[['name' => …, 'url' => …]]` – GeoJSON wird geladen und per `echarts.registerMap()` registriert, bevor das Diagramm gezeichnet wird. Kurzform: `ChartRenderer::map('world')` (mitgeliefert) oder `ChartRenderer::map('regionen', rex_url::media('regionen.geo.json'))`. |
+| `numberLocale`, `numberFormat` | Zahlen in Tooltip, Werteachsen, Beschriftungen und Datentabelle per `Intl.NumberFormat`, z. B. `'de-DE'` bzw. `['style' => 'percent']` |
+| `a11y` | `true` oder `['description' => '…', 'decal' => true]`: ARIA-Beschreibung und Muster (Decals) |
+| `dataTable` | `true` oder Beschriftung: aufklappbare Datentabelle unter dem Diagramm |
+| `paletteFromCss` | Liste von CSS-Variablen, z. B. `['--brand-1', '--brand-2']` – Farben aus dem Theme |
+| `startInViewport` | Animation erst, wenn das Diagramm sichtbar wird |
+| `renderer` | `'svg'` statt Canvas |
+
+Bei „Bewegung reduzieren“ (`prefers-reduced-motion`) im Betriebssystem werden alle Diagramme ohne Animation gezeichnet.
+
+```php
+<?php
+use FriendsOfREDAXO\ECharts\ChartRenderer;
+
+// Weltkarte, Länder per ISO-Code (Eigenschaften der Karte: name, name_de, iso3)
+echo ChartRenderer::render([
+    '_echartsAddon' => ['maps' => [ChartRenderer::map('world')], 'dataTable' => true],
+    'tooltip' => ['trigger' => 'item'],
+    'visualMap' => ['min' => 0, 'max' => 100],
+    'series' => [['type' => 'map', 'map' => 'world', 'nameProperty' => 'iso3', 'data' => [
+        ['name' => 'BRA', 'value' => 87, 'tooltip' => 'Brasilien'],
+        ['name' => 'IDN', 'value' => 71, 'tooltip' => 'Indonesien'],
+    ]]],
+], 460);
+```
+
+### Kennzahl-Kacheln
+
+```php
+<?php
+use FriendsOfREDAXO\ECharts\ChartRenderer;
+
+echo '<div class="rex-echarts-metrics">';
+echo ChartRenderer::metric('Besuche', 48210, ['Jul' => 39100, 'Aug' => 41250, 'Sep' => 48210]);
+echo ChartRenderer::metric('Ø Antwortzeit', 3.4, $verlauf, ['unit' => 'h', 'decimals' => 1, 'invert' => true]);
+echo '</div>';
+```
+
+Einstellungen: `unit`, `decimals`, `previous` (Vorwert, sonst vorletzter Verlaufswert), `color`, `invert` (sinkend = gut), `locale`, `height`.
+Farben per CSS-Variablen `--rex-echarts-metric-*` anpassbar.
+
+### Rechte
+
+Die Seiten Demo, Galerie und Readme sind mit dem Recht `echarts[]` erreichbar (z. B. für Redakteure), die Einstellungen nur für Admins.
 
 ### 3) Manueller Asset-Fallback (nur falls nötig)
 
@@ -247,3 +303,8 @@ Vendor (Apache ECharts):
 - Projekt: https://echarts.apache.org/
 - Lizenz: Apache License 2.0
 - Lizenztext: https://www.apache.org/licenses/LICENSE-2.0
+
+Weltkarte `assets/maps/world.geo.json`:
+
+- Natural Earth 1:110m Admin 0 – Countries (gemeinfrei), https://www.naturalearthdata.com
+- reduziert auf die Eigenschaften `name`, `name_de`, `iso3`, Koordinaten auf 2 Nachkommastellen, ohne Antarktis

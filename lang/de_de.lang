@@ -166,3 +166,30 @@ echarts_demo_example_fvn_desc = Beispielhafte Abbildung der FVN-Fußballkreise �
 echarts_demo_example_fvn_note = Hinweis: Das ist eine datengetriebene Näherung über zugeordnete Orte/Kreisnamen. Für rechtsverbindliche Verbandsgrenzen bitte offizielle FVN-Grenzdaten verwenden.
 echarts_demo_fvn_chart_title = FVN-Fußballkreise (Näherung)
 echarts_demo_fvn_series_title = Vereine je FVN-Kreis
+
+echarts_gallery = Galerie
+echarts_gallery_intro = Allgemeine Bausteine für Websites und Backend-Dashboards – jeweils mit kopierbarem Code. Neu in 1.1: Daten aus einer HTML-Tabelle (<code>_echartsAddon.table</code>), Karten aus GeoJSON-Dateien (<code>maps</code> + <code>ChartRenderer::map()</code>), Zahlenformat nach Sprache (<code>numberLocale</code>), Barrierefreiheit (<code>a11y</code>, <code>dataTable</code>), Farben aus CSS-Variablen (<code>paletteFromCss</code>) und Kennzahl-Kacheln (<code>ChartRenderer::metric()</code>). Bei „Bewegung reduzieren“ im Betriebssystem laufen alle Diagramme ohne Animation.
+echarts_gallery_table_title = Diagramm aus einer HTML-Tabelle
+echarts_gallery_table_desc = Redakteure pflegen eine normale Tabelle; das Diagramm liest sie beim Anzeigen (erste Zeile = Reihen, erste Spalte = Kategorien, Zahlen im deutschen oder englischen Format). Die Tabelle bleibt im Inhalt – als Alternative für Screenreader und ohne JavaScript. <code>tableStack</code> stapelt, <code>tableHorizontal</code> dreht, <code>tableSeriesType</code> wählt <code>bar</code> oder <code>line</code>.
+echarts_gallery_stacked_title = Gestapelte Flächen mit Summe, gruppierte Säulen
+echarts_gallery_stacked_desc = Gestapelt zeigt Anteile und Gesamtentwicklung (die gestrichelte Summenlinie macht die Summe ablesbar), gruppiert eignet sich besser zum direkten Vergleich weniger Jahre.
+echarts_gallery_a11y_title = Barrierefreiheit
+echarts_gallery_a11y_desc = <code>a11y</code> schaltet die ARIA-Beschreibung von ECharts ein (eigener Text über <code>description</code>) und Muster (Decals), damit Reihen nicht nur über die Farbe unterscheidbar sind. <code>dataTable</code> ergänzt eine aufklappbare Tabelle – per Tastatur erreichbar, denn das Diagramm selbst ist eine Grafik ohne Fokus. Die Farben (Okabe-Ito) sind auch bei Farbsehschwächen unterscheidbar; bei „Bewegung reduzieren“ entfällt die Animation automatisch.
+echarts_gallery_regionmap_title = Regionenkarte aus eigener GeoJSON-Datei mit Standorten
+echarts_gallery_regionmap_desc = Jede GeoJSON-Datei lässt sich nutzen (lokal ablegen, keine externen Dienste): <code>ChartRenderer::map(name, url)</code> lädt sie beim Anzeigen. Werte werden über den Namen oder per <code>nameProperty</code> über eine ID-Eigenschaft zugeordnet. Punkte (Standorte) liegen als <code>scatter</code> mit [Länge, Breite, Wert] auf derselben Karte. Mausrad und Ziehen zoomen und verschieben.
+echarts_gallery_worldmap_title = Weltkarte nach Ländern (ISO-Code)
+echarts_gallery_worldmap_desc = Mitgeliefert: <code>world</code> (Natural Earth 1:110 Mio., gemeinfrei) mit den Eigenschaften <code>name</code> (englisch), <code>name_de</code> und <code>iso3</code>. Hier per <code>nameProperty =&gt; 'iso3'</code> zugeordnet; der Ländername kommt über <code>tooltip</code> je Datenpunkt.
+echarts_gallery_metrics_title = Kennzahl-Kacheln mit Verlauf
+echarts_gallery_metrics_desc = <code>ChartRenderer::metric()</code> für Dashboards: große Zahl (im Format der Backend-Sprache), Veränderung gegenüber dem Vorwert und kleiner Verlauf. <code>invert</code> für Werte, bei denen weniger besser ist.
+echarts_gallery_calendar_title = Kalender-Heatmap
+echarts_gallery_calendar_desc = Aktivität je Tag über ein Jahr – Termine, Anmeldungen, Beiträge. Wochentage und Monate lassen sich per <code>nameMap</code> übersetzen.
+echarts_gallery_ranking_title = Rangliste mit langen Beschriftungen
+echarts_gallery_ranking_desc = Liegende Balken, absteigend sortiert; lange Begriffe umbrechen über <code>axisLabel.width</code> und <code>overflow =&gt; 'break'</code>, statt abgeschnitten zu werden.
+echarts_gallery_progress_title = Donut mit Summe, Zielerreichung als Ring und Balken
+echarts_gallery_progress_desc = Die Summe steht als Titel in der Mitte. Fortschritt wird als Ring (Gauge ohne Zeiger) oder als Balken mit Hintergrund gezeigt – besser lesbar als ein Tacho.
+echarts_gallery_hierarchy_title = Hierarchien: Treemap und Sunburst
+echarts_gallery_hierarchy_desc = Bereiche und Unterbereiche aus denselben Daten (<code>children</code>). Treemap: Klick zoomt in einen Bereich, die Pfadleiste führt zurück.
+echarts_gallery_sankey_title = Flüsse: Sankey
+echarts_gallery_sankey_desc = Zeigt, woher Mittel (oder Besucher, Anfragen …) kommen und wohin sie gehen. Knoten werden über ihren Namen verbunden; beim Überfahren werden die zugehörigen Flüsse hervorgehoben.
+echarts_gallery_responsive_title = Responsiv: andere Darstellung auf schmalen Bildschirmen
+echarts_gallery_responsive_desc = ECharts-eigene Media Queries (<code>baseOption</code> + <code>media</code>): unter 600 px Breite wandert die Legende nach unten und die Beschriftungen werden gedreht und gekürzt. Fenster schmaler ziehen zum Ausprobieren.

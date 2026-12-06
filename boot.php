@@ -26,6 +26,10 @@ if (\rex_addon::get('yform')->isAvailable()) {
     \rex_yform::addTemplatePath(__DIR__ . '/ytemplates');
 }
 
+if (\rex::isBackend()) {
+    \rex_perm::register('echarts[developer]', \rex_i18n::msg('echarts_perm_developer'));
+}
+
 if (\rex::isBackend() && \rex::getUser()) {
     $addon = \rex_addon::get('echarts');
     $versionedUrl = static function (string $rel) use ($addon): string {

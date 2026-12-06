@@ -11,6 +11,7 @@ $isDe = rex_i18n::getLanguage() === 'de';
 $t = static fn (string $de, string $en): string => $isDe ? $de : $en;
 $intl = $isDe ? 'de-DE' : 'en-GB';
 $num = static fn (float $n, int $d = 0): string => number_format($n, $d, $isDe ? ',' : '.', $isDe ? '.' : ',');
+$developer = rex::getUser()?->hasPerm('echarts[developer]') ?? false;
 $palette = ['--echarts-gallery-1', '--echarts-gallery-2', '--echarts-gallery-3', '--echarts-gallery-4', '--echarts-gallery-5', '--echarts-gallery-6'];
 
 /** PHP-Quelltext eines Arrays (kurze Arrays einzeilig) */
@@ -38,11 +39,17 @@ $code = static fn (array $options, int|string $height, string $before = '', stri
     . $var . ' = ' . (string) preg_replace("/\\[\\s*'name' => '([^']+)',\\s*'url' => '[^']*',?\\s*\\]/", "ChartRenderer::map('$1')", $export($options))
     . ";\n\necho ChartRenderer::render(" . $var . ', ' . var_export($height, true) . ');';
 
-$show = static function (string $key, string $html, string $phpCode) : void {
+$show = static function (string $key, string $html, string $phpCode) use ($developer): void {
     echo '<div class="panel panel-default" id="gallery-' . rex_escape($key) . '">';
     echo '<div class="panel-heading"><h3 class="panel-title">' . rex_i18n::msg('echarts_gallery_' . $key . '_title') . '</h3></div>';
     echo '<div class="panel-body">';
     echo '<p class="text-muted">' . rex_i18n::rawMsg('echarts_gallery_' . $key . '_desc') . '</p>';
+    if (!$developer) {
+        echo $html . '</div></div>';
+
+        return;
+    }
+    echo '<p class="text-muted small">' . rex_i18n::rawMsg('echarts_gallery_' . $key . '_dev') . '</p>';
     echo '<div class="row"><div class="col-lg-7">' . $html . '</div>';
     echo '<div class="col-lg-5"><pre>' . rex_escape($phpCode) . '</pre></div></div>';
     echo '</div></div>';
@@ -57,7 +64,7 @@ $regionValues = [
 ];
 
 echo '<div class="echarts-gallery">';
-echo '<div class="alert alert-info">' . rex_i18n::rawMsg('echarts_gallery_intro') . '</div>';
+echo '<div class="alert alert-info">' . rex_i18n::rawMsg($developer ? 'echarts_gallery_intro' : 'echarts_gallery_intro_editor') . '</div>';
 
 $sections = [
     'table' => 'echarts_gallery_table_title',
@@ -70,6 +77,7 @@ $sections = [
     'ranking' => 'echarts_gallery_ranking_title',
     'progress' => 'echarts_gallery_progress_title',
     'hierarchy' => 'echarts_gallery_hierarchy_title',
+    'drilldown' => 'echarts_gallery_drilldown_title',
     'sankey' => 'echarts_gallery_sankey_title',
     'responsive' => 'echarts_gallery_responsive_title',
 ];
@@ -361,7 +369,65 @@ $show(
     "<?php\nuse FriendsOfREDAXO\\ECharts\\ChartRenderer;\n\n\$tree = " . $export($tree) . ";\n\n// Treemap\necho ChartRenderer::render(['series' => [['type' => 'treemap', 'data' => \$tree]]], 380);\n// Sunburst\necho ChartRenderer::render(['series' => [['type' => 'sunburst', 'radius' => ['15%', '90%'], 'data' => \$tree]]], 380);"
 );
 
-/* 11 – Sankey: Mittelflüsse ------------------------------------------------------------------------ */
+/* 11 – Verschachtelt: per Klick in die Tiefe (Drill-down) ------------------------------------ */
+$budget = [
+    $t('Bildung', 'Education') => [
+        $t('Schulbau', 'School buildings') => [$t('Neubau', 'New build') => 18.4, $t('Sanierung', 'Renovation') => 12.1, $t('Ausstattung', 'Equipment') => 4.3],
+        $t('Digitale Schule', 'Digital school') => [$t('Geräte', 'Devices') => 6.2, $t('Netzwerk', 'Network') => 3.8, $t('Fortbildung', 'Training') => 1.9],
+        $t('Ganztag', 'All-day care') => [$t('Personal', 'Staff') => 9.7, $t('Verpflegung', 'Catering') => 3.1],
+    ],
+    $t('Soziales', 'Social') => [
+        $t('Familien', 'Families') => [$t('Beratung', 'Counselling') => 7.4, $t('Kinderbetreuung', 'Childcare') => 15.2],
+        $t('Senioren', 'Seniors') => [$t('Begegnung', 'Meeting places') => 3.6, $t('Pflegeberatung', 'Care advice') => 4.9],
+        $t('Inklusion', 'Inclusion') => [$t('Assistenz', 'Assistance') => 5.8, $t('Barrierefreiheit', 'Accessibility') => 4.4],
+    ],
+    $t('Umwelt', 'Environment') => [
+        $t('Klimaschutz', 'Climate') => [$t('Gebäude', 'Buildings') => 8.9, $t('Mobilität', 'Mobility') => 7.2, $t('Energie', 'Energy') => 6.5],
+        $t('Grünflächen', 'Green spaces') => [$t('Parks', 'Parks') => 4.1, $t('Bäume', 'Trees') => 2.7],
+    ],
+    $t('Kultur', 'Culture') => [
+        $t('Bibliotheken', 'Libraries') => [$t('Medien', 'Media') => 2.2, $t('Öffnungszeiten', 'Opening hours') => 1.6],
+        $t('Musikschule', 'Music school') => [$t('Unterricht', 'Lessons') => 3.4, $t('Instrumente', 'Instruments') => 0.9],
+    ],
+];
+$sum = static fn (array $node): float => array_sum(array_map(static fn ($v) => is_array($v) ? array_sum($v) : $v, $node));
+$levels = ['root' => ['title' => $t('Haushalt 2026 nach Bereich (Mio. €)', 'Budget 2026 by area (€m)'), 'label' => $t('Alle Bereiche', 'All areas'), 'categories' => [], 'values' => [], 'children' => []]];
+$i = 0;
+foreach ($budget as $area => $programmes) {
+    $areaId = 'a' . $i++;
+    $levels['root']['categories'][] = $area;
+    $levels['root']['values'][] = round($sum($programmes), 1);
+    $levels['root']['children'][] = $areaId;
+    $levels[$areaId] = ['title' => $area . ': ' . $t('Programme', 'programmes'), 'label' => $area, 'categories' => [], 'values' => [], 'children' => []];
+    $j = 0;
+    foreach ($programmes as $programme => $measures) {
+        $programmeId = $areaId . '-' . $j++;
+        $levels[$areaId]['categories'][] = $programme;
+        $levels[$areaId]['values'][] = round(array_sum($measures), 1);
+        $levels[$areaId]['children'][] = $programmeId;
+        $levels[$programmeId] = ['title' => $programme . ': ' . $t('Maßnahmen', 'measures'), 'label' => $programme, 'type' => 'pie',
+            'categories' => array_keys($measures), 'values' => array_values($measures)];
+    }
+}
+$drillOptions = [
+    '_echartsAddon' => [
+        'drilldown' => ['levels' => $levels, 'pathLabel' => $t('Ebene', 'Level'), 'showRootPath' => true],
+        'numberLocale' => $intl,
+        'numberFormat' => ['minimumFractionDigits' => 1, 'maximumFractionDigits' => 1],
+        'paletteFromCss' => $palette,
+        'dataTable' => true,
+    ],
+    'tooltip' => ['trigger' => 'axis'],
+    'grid' => ['containLabel' => true, 'top' => 60],
+    'xAxis' => ['type' => 'category', 'axisLabel' => ['interval' => 0, 'width' => 90, 'overflow' => 'break']],
+    'yAxis' => ['type' => 'value'],
+    'series' => [['type' => 'bar', 'barMaxWidth' => 60, 'colorBy' => 'data', 'itemStyle' => ['borderRadius' => [4, 4, 0, 0]], 'label' => ['show' => true, 'position' => 'top']]],
+];
+$drillCode = "<?php\nuse FriendsOfREDAXO\\ECharts\\ChartRenderer;\n\n// " . $t('Jede Ebene: Beschriftungen, Werte und optional die ID der Unterebene je Wert', 'Each level: labels, values and optionally the ID of the sub-level per value') . "\n\$levels = [\n    'root' => [\n        'title' => '" . $levels['root']['title'] . "',\n        'categories' => " . $export($levels['root']['categories'], 2) . ",\n        'values' => " . $export($levels['root']['values'], 2) . ",\n        'children' => " . $export($levels['root']['children'], 2) . ",\n    ],\n    'a0' => [\n        'title' => '" . $levels['a0']['title'] . "',\n        'categories' => " . $export($levels['a0']['categories'], 2) . ",\n        'values' => " . $export($levels['a0']['values'], 2) . ",\n        'children' => " . $export($levels['a0']['children'], 2) . ",\n    ],\n    'a0-0' => " . $export($levels['a0-0'], 1) . ",\n    // …\n];\n\n"
+    . "\$options = " . $export(array_replace_recursive($drillOptions, ['_echartsAddon' => ['drilldown' => ['levels' => '__LEVELS__']]])) . ";\n\necho ChartRenderer::render(\$options, 420);";
+$show('drilldown', ChartRenderer::render($drillOptions, 420), str_replace("'__LEVELS__'", '$levels', $drillCode));
+
+/* 12 – Sankey: Mittelflüsse ------------------------------------------------------------------------ */
 $sources = [$t('Land', 'State'), $t('Bund', 'Federal'), $t('Stiftungen', 'Foundations'), $t('Eigenmittel', 'Own funds')];
 $areas = [$t('Bildung', 'Education'), $t('Soziales', 'Social'), $t('Umwelt', 'Environment')];
 $uses = [$t('Personal', 'Staff'), $t('Sachmittel', 'Materials'), $t('Investitionen', 'Investment')];
@@ -382,7 +448,7 @@ $sankeyOptions = [
 ];
 $show('sankey', ChartRenderer::render($sankeyOptions, 420), $code($sankeyOptions, 420));
 
-/* 12 – Responsiv: Media Queries von ECharts ---------------------------------------------------- */
+/* 13 – Responsiv: Media Queries von ECharts ---------------------------------------------------- */
 $responsiveOptions = [
     'baseOption' => [
         'title' => ['text' => $t('Besuche je Monat', 'Visits per month')],

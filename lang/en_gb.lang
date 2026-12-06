@@ -170,26 +170,44 @@ echarts_demo_fvn_series_title = Clubs per FVN circle
 echarts_gallery = Gallery
 echarts_gallery_intro = General building blocks for websites and backend dashboards – each with copyable code. New in 1.1: data from an HTML table (<code>_echartsAddon.table</code>), maps from GeoJSON files (<code>maps</code> + <code>ChartRenderer::map()</code>), number format per language (<code>numberLocale</code>), accessibility (<code>a11y</code>, <code>dataTable</code>), colours from CSS variables (<code>paletteFromCss</code>) and metric tiles (<code>ChartRenderer::metric()</code>). With “reduce motion” enabled in the operating system, all charts render without animation.
 echarts_gallery_table_title = Chart from an HTML table
-echarts_gallery_table_desc = Editors maintain an ordinary table; the chart reads it when displayed (first row = series, first column = categories, numbers in German or English format). The table stays in the content – as an alternative for screen readers and without JavaScript. <code>tableStack</code> stacks, <code>tableHorizontal</code> rotates, <code>tableSeriesType</code> selects <code>bar</code> or <code>line</code>.
+echarts_gallery_table_dev = Editors maintain an ordinary table; the chart reads it when displayed (first row = series, first column = categories, numbers in German or English format). The table stays in the content – as an alternative for screen readers and without JavaScript. <code>tableStack</code> stacks, <code>tableHorizontal</code> rotates, <code>tableSeriesType</code> selects <code>bar</code> or <code>line</code>.
 echarts_gallery_stacked_title = Stacked areas with total, grouped columns
-echarts_gallery_stacked_desc = Stacked shows shares and overall development (the dashed total line makes the sum readable); grouped is better for directly comparing a few years.
+echarts_gallery_stacked_dev = Stacked shows shares and overall development (the dashed total line makes the sum readable); grouped is better for directly comparing a few years.
 echarts_gallery_a11y_title = Accessibility
-echarts_gallery_a11y_desc = <code>a11y</code> enables the ECharts ARIA description (own text via <code>description</code>) and patterns (decals), so series are not distinguished by colour alone. <code>dataTable</code> adds a collapsible table – reachable by keyboard, since the chart itself is a graphic without focus. The colours (Okabe-Ito) remain distinguishable with colour vision deficiencies; with “reduce motion” the animation is dropped automatically.
+echarts_gallery_a11y_dev = <code>a11y</code> enables the ECharts ARIA description (own text via <code>description</code>) and patterns (decals), so series are not distinguished by colour alone. <code>dataTable</code> adds a collapsible table – reachable by keyboard, since the chart itself is a graphic without focus. The colours (Okabe-Ito) remain distinguishable with colour vision deficiencies; with “reduce motion” the animation is dropped automatically.
 echarts_gallery_regionmap_title = Region map from your own GeoJSON file with locations
-echarts_gallery_regionmap_desc = Any GeoJSON file can be used (store it locally, no external services): <code>ChartRenderer::map(name, url)</code> loads it when displayed. Values are matched by name or, via <code>nameProperty</code>, by an ID property. Points (locations) are a <code>scatter</code> series with [longitude, latitude, value] on the same map. Mouse wheel and dragging zoom and pan.
+echarts_gallery_regionmap_dev = Any GeoJSON file can be used (store it locally, no external services): <code>ChartRenderer::map(name, url)</code> loads it when displayed. Values are matched by name or, via <code>nameProperty</code>, by an ID property. Points (locations) are a <code>scatter</code> series with [longitude, latitude, value] on the same map. Mouse wheel and dragging zoom and pan.
 echarts_gallery_worldmap_title = World map by country (ISO code)
-echarts_gallery_worldmap_desc = Included: <code>world</code> (Natural Earth 1:110m, public domain) with the properties <code>name</code> (English), <code>name_de</code> and <code>iso3</code>. Matched here via <code>nameProperty =&gt; 'iso3'</code>; the country name comes from <code>tooltip</code> per data point.
+echarts_gallery_worldmap_dev = Included: <code>world</code> (Natural Earth 1:110m, public domain) with the properties <code>name</code> (English), <code>name_de</code> and <code>iso3</code>. Matched here via <code>nameProperty =&gt; 'iso3'</code>; the country name comes from <code>tooltip</code> per data point.
 echarts_gallery_metrics_title = Metric tiles with trend
-echarts_gallery_metrics_desc = <code>ChartRenderer::metric()</code> for dashboards: a big number (formatted for the backend language), change against the previous value and a small trend line. <code>invert</code> for values where less is better.
+echarts_gallery_metrics_dev = <code>ChartRenderer::metric()</code> for dashboards: a big number (formatted for the backend language), change against the previous value and a small trend line. <code>invert</code> for values where less is better.
 echarts_gallery_calendar_title = Calendar heatmap
-echarts_gallery_calendar_desc = Activity per day over a year – events, sign-ups, posts. Weekdays and months can be translated via <code>nameMap</code>.
+echarts_gallery_calendar_dev = Activity per day over a year – events, sign-ups, posts. Weekdays and months can be translated via <code>nameMap</code>.
 echarts_gallery_ranking_title = Ranking with long labels
-echarts_gallery_ranking_desc = Horizontal bars, sorted descending; long terms wrap via <code>axisLabel.width</code> and <code>overflow =&gt; 'break'</code> instead of being cut off.
+echarts_gallery_ranking_dev = Horizontal bars, sorted descending; long terms wrap via <code>axisLabel.width</code> and <code>overflow =&gt; 'break'</code> instead of being cut off.
 echarts_gallery_progress_title = Donut with total, target attainment as ring and bars
-echarts_gallery_progress_desc = The total sits in the centre as the title. Progress is shown as a ring (gauge without pointer) or as bars with a background – easier to read than a speedometer.
+echarts_gallery_progress_dev = The total sits in the centre as the title. Progress is shown as a ring (gauge without pointer) or as bars with a background – easier to read than a speedometer.
 echarts_gallery_hierarchy_title = Hierarchies: treemap and sunburst
-echarts_gallery_hierarchy_desc = Areas and sub-areas from the same data (<code>children</code>). Treemap: clicking zooms into an area, the breadcrumb leads back.
+echarts_gallery_hierarchy_dev = Areas and sub-areas from the same data (<code>children</code>). Treemap: clicking zooms into an area, the breadcrumb leads back.
 echarts_gallery_sankey_title = Flows: Sankey
-echarts_gallery_sankey_desc = Shows where funds (or visitors, requests …) come from and where they go. Nodes are connected by name; hovering highlights the related flows.
+echarts_gallery_sankey_dev = Shows where funds (or visitors, requests …) come from and where they go. Nodes are connected by name; hovering highlights the related flows.
 echarts_gallery_responsive_title = Responsive: a different layout on narrow screens
-echarts_gallery_responsive_desc = ECharts' own media queries (<code>baseOption</code> + <code>media</code>): below 600 px the legend moves to the bottom and labels are rotated and truncated. Make the window narrower to try it.
+echarts_gallery_responsive_dev = ECharts' own media queries (<code>baseOption</code> + <code>media</code>): below 600 px the legend moves to the bottom and labels are rotated and truncated. Make the window narrower to try it.
+echarts_gallery_drilldown_title = Nested: click to drill down
+echarts_gallery_drilldown_dev = Clicking a column opens the level below – here area → programme → measure, shown as a ring at the lowest level. The transition is animated (<code>universalTransition</code>); the path above the chart leads back and also works with the keyboard. Each level has labels, values and, per value, optionally the ID of its sub-level (<code>children</code>); <code>type =&gt; 'pie'</code> switches the chart type. The data table always shows the current level.
+
+echarts_perm_developer = Apache ECharts: code examples, demo and readme (developers)
+echarts_gallery_intro_editor = What charts can do – to browse and get ideas. All figures are made up. Hover over the charts, click into them, zoom into the maps. If you like a way of showing your content, let us know.
+echarts_gallery_table_desc = An ordinary table is also shown as a chart. The table stays – for everyone who prefers reading numbers or uses a screen reader.
+echarts_gallery_stacked_desc = On the left you see how the parts add up to the whole and how the total grows; on the right the values of single years can be compared side by side.
+echarts_gallery_a11y_desc = Accessible: series differ by pattern, not only by colour, screen readers read out a description, and below the chart all values can be expanded as a table. Anyone who has set “reduce motion” in their operating system sees no animations.
+echarts_gallery_regionmap_desc = Regions are coloured by value, locations appear as points. Zoom with the mouse wheel, drag to move; the slider on the left filters by range.
+echarts_gallery_worldmap_desc = Countries are coloured by value – for example projects, partners or participants per country. Zoom and move like a map.
+echarts_gallery_metrics_desc = Key figures at a glance: the current number, the change against the previous month (green = good, red = bad) and the trend of recent months.
+echarts_gallery_calendar_desc = Each square is a day. The darker, the more happened – useful for events, sign-ups or posts over a whole year.
+echarts_gallery_ranking_desc = A ranking that stays readable with long names: the labels wrap instead of being cut off.
+echarts_gallery_progress_desc = On the left the distribution with the total in the centre, on the right and below the progress towards a target.
+echarts_gallery_hierarchy_desc = Areas and their sub-areas, on the left as blocks, on the right as rings. On the left, clicking an area zooms in; the bar below leads back.
+echarts_gallery_drilldown_desc = Click a column: the chart opens the level below – from area to programme down to single measures. The bar at the top leads back, also with the keyboard.
+echarts_gallery_sankey_desc = Shows where something comes from and where it goes – for example funds, visitors or requests. Hover over a flow to highlight it.
+echarts_gallery_responsive_desc = The chart adapts: on a phone the legend moves down and the labels are rotated so everything stays readable.

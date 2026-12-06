@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0 (2026-12-06)
+
+- `_echartsAddon.drilldown`: verschachtelte Diagramme – Klick auf einen Wert öffnet die Ebene darunter, animiert per `universalTransition` (`groupId`/`childGroupId`), auch mit Wechsel der Diagrammart (z. B. Säulen → Ring); Pfadleiste aus echten Knöpfen (tastaturbedienbar), Datentabelle folgt der Ebene
+- Galerie: neues Beispiel „Verschachtelt: per Klick in die Tiefe“ (Bereich → Programm → Maßnahme)
+- Neues Recht `echarts[developer]`: Code, technische Hinweise, Demo und Readme nur noch damit (Admins haben es immer). Mit `echarts[]` allein sieht man nur die Galerie mit einfachen Beschreibungen, ohne PHP-Code
+- Datentabelle: leere Kategorie-Achsen (z. B. bei Kreisdiagrammen) werden übersprungen
+
 ## 1.1.0 (2026-12-06)
 
 - Neue Backend-Seite **Galerie**: allgemeine Bausteine mit kopierbarem Code – Tabelle → Diagramm, gestapelt/gruppiert, Barrierefreiheit, Regionenkarte aus eigener GeoJSON mit Standorten, Weltkarte, Kennzahl-Kacheln, Kalender-Heatmap, Rangliste mit langen Beschriftungen, Donut mit Summe, Fortschritt als Ring und Balken, Treemap/Sunburst, Sankey, responsive Media Queries

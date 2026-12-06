@@ -759,7 +759,7 @@
     ['xAxis', 'yAxis'].forEach(function (key) {
       var axes = Array.isArray(option[key]) ? option[key] : [];
       axes.forEach(function (axis) {
-        if (!category && axis && axis.type === 'category' && Array.isArray(axis.data)) {
+        if (!category && axis && axis.type === 'category' && axis.show !== false && Array.isArray(axis.data) && axis.data.length > 0) {
           category = axis.data;
         }
       });
@@ -829,6 +829,144 @@
     element.parentNode.insertBefore(details, element.nextSibling);
   }
 
+  /**
+   * Verschachtelte Diagramme (Drill-down): _echartsAddon.drilldown = {
+   *   root: 'root', type: 'bar', pathLabel: '…',
+   *   levels: { root: { title, label, categories: [...], values: [...], children: ['idA', null, …], type: 'bar'|'pie' }, idA: {…} }
+   * }
+   * Klick auf einen Wert mit Unterebene öffnet sie (animiert per universalTransition), die Pfadleiste darüber führt zurück.
+   */
+  function createDrilldown(element, chart, options, addonMeta, formatter) {
+    var config = addonMeta.drilldown;
+    var rootId = config && typeof config.root === 'string' ? config.root : 'root';
+    if (!config || typeof config !== 'object' || !config.levels || !config.levels[rootId]) {
+      return null;
+    }
+    var levels = config.levels;
+    var base = {};
+    Object.keys(options).forEach(function (key) {
+      base[key] = options[key];
+    });
+    var baseSeries = Array.isArray(options.series) && options.series[0] ? options.series[0] : {};
+    var path = [];
+    var current = rootId;
+
+    var nav = document.createElement('nav');
+    nav.className = 'rex-echarts-drill-path';
+    nav.setAttribute('aria-label', typeof config.pathLabel === 'string' ? config.pathLabel : 'Drill-down');
+    element.parentNode.insertBefore(nav, element);
+
+    function levelName(id) {
+      var level = levels[id] || {};
+      return String(level.label || level.title || id);
+    }
+
+    function build(id) {
+      var level = levels[id];
+      var type = level.type || config.type || baseSeries.type || 'bar';
+      var isPie = type === 'pie';
+      var categories = Array.isArray(level.categories) ? level.categories : [];
+      var data = (Array.isArray(level.values) ? level.values : []).map(function (value, index) {
+        // groupId = eigene Ebene, childGroupId = Unterebene: so teilt universalTransition den Wert in die Unterebene auf
+        var item = { name: categories[index] !== undefined ? String(categories[index]) : String(index), value: value, groupId: id };
+        var child = Array.isArray(level.children) ? level.children[index] : null;
+        if (child && levels[child]) {
+          item.childGroupId = child;
+          item.cursor = 'pointer';
+        } else {
+          item.cursor = 'default';
+        }
+        return item;
+      });
+      var series = {};
+      Object.keys(baseSeries).forEach(function (key) {
+        series[key] = baseSeries[key];
+      });
+      series.id = 'rex-echarts-drill';
+      series.type = type;
+      series.data = data;
+      series.universalTransition = { enabled: true, divideShape: 'clone' };
+      delete series.dataGroupId;
+      if (isPie) {
+        series.radius = level.radius || ['32%', '68%'];
+        series.center = ['50%', '56%'];
+        series.label = { show: true, formatter: '{b}' };
+        delete series.barMaxWidth;
+      }
+      var option = {};
+      Object.keys(base).forEach(function (key) {
+        option[key] = base[key];
+      });
+      option.series = [series];
+      option.title = Object.assign({}, base.title || {}, { text: level.title || (base.title && base.title.text) || '' });
+      option.tooltip = Object.assign({}, base.tooltip || {}, { trigger: isPie ? 'item' : 'axis' });
+      option.xAxis = Object.assign({}, base.xAxis || { type: 'category' }, { show: !isPie, data: isPie ? [] : categories });
+      option.yAxis = Object.assign({}, base.yAxis || { type: 'value' }, { show: !isPie });
+      return option;
+    }
+
+    function renderPath() {
+      while (nav.firstChild) {
+        nav.removeChild(nav.firstChild);
+      }
+      path.concat([current]).forEach(function (id, index, all) {
+        if (index > 0) {
+          var sep = document.createElement('span');
+          sep.className = 'rex-echarts-drill-sep';
+          sep.setAttribute('aria-hidden', 'true');
+          sep.textContent = '›';
+          nav.appendChild(sep);
+        }
+        if (index === all.length - 1) {
+          var here = document.createElement('span');
+          here.setAttribute('aria-current', 'location');
+          here.textContent = levelName(id);
+          nav.appendChild(here);
+          return;
+        }
+        var button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = levelName(id);
+        button.addEventListener('click', function () {
+          current = id;
+          path = path.slice(0, index);
+          show();
+        });
+        nav.appendChild(button);
+      });
+      nav.hidden = path.length === 0 && config.showRootPath !== true;
+    }
+
+    var shownType = null;
+
+    function show() {
+      var option = build(current);
+      var type = option.series[0].type;
+      chart.setOption(option, type === shownType ? {} : { notMerge: true });
+      shownType = type;
+      renderPath();
+      if (addonMeta.dataTable) {
+        appendDataTable(element, chart, addonMeta, formatter);
+      }
+    }
+
+    chart.on('click', function (params) {
+      if (params && params.seriesId === 'rex-echarts-drill' && params.data && params.data.childGroupId && levels[params.data.childGroupId]) {
+        path.push(current);
+        current = params.data.childGroupId;
+        show();
+      }
+    });
+
+    var root = build(rootId);
+    shownType = root.series[0].type;
+    Object.keys(root).forEach(function (key) {
+      options[key] = root[key];
+    });
+    renderPath();
+    return { show: show };
+  }
+
   function initChartElement(element) {
     if (!element || element.dataset.echartsInitialized === '1' || element.dataset.echartsInitialized === 'pending') {
       return;
@@ -888,6 +1026,7 @@
 
     var chart = window.echarts.init(element, null, initOpts);
     applyAddonToolboxFeatures(options, chart);
+    createDrilldown(element, chart, options, addonMeta, formatter);
 
     var renderChart = function () {
       chart.setOption(options);

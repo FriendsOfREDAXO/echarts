@@ -212,3 +212,36 @@ body.rex-theme-dark .rex-echarts-metric {
     --rex-echarts-metric-down: #f87171;
   }
 }
+
+/* Pfadleiste verschachtelter Diagramme (_echartsAddon.drilldown) */
+.rex-echarts-drill-path {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 1.75rem;
+  margin-bottom: 0.25rem;
+  font-size: 0.9rem;
+}
+
+.rex-echarts-drill-path button {
+  padding: 0.1rem 0.5rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.rex-echarts-drill-path button:hover,
+.rex-echarts-drill-path button:focus-visible {
+  background: rgba(127, 127, 127, 0.15);
+}
+
+.rex-echarts-drill-path [aria-current] {
+  font-weight: 600;
+}
+
+.rex-echarts-drill-sep {
+  opacity: 0.6;
+}

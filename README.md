@@ -5,7 +5,7 @@ Dieses AddOn integriert Apache ECharts in REDAXO mit Fokus auf:
 - Builder-Element für gängige Chart-Typen
 - YForm-Value für Chart-Optionen als JSON
 - Nutzung in Modulen und Templates per PHP-Helper
-- Demo-Seite und Galerie mit kopierbaren Beispielen im Backend
+- Seite „Beispiele“ im Backend mit kopierbarem Code, dazu ein Abschnitt für Entwickler
 
 Projektseite Apache ECharts:
 
@@ -118,7 +118,7 @@ echo ChartRenderer::render($options, 380);
 ### Zusatzoptionen: `_echartsAddon`
 
 Im Options-Array lässt sich unter `_echartsAddon` steuern, was das AddOn vor dem Rendern ergänzt
-(der Schlüssel wird vor der Übergabe an ECharts entfernt). Beispiele für alles: Backend → Apache ECharts → Galerie.
+(der Schlüssel wird vor der Übergabe an ECharts entfernt). Beispiele für alles: Backend → Apache ECharts → Beispiele.
 
 | Schlüssel | Wirkung |
 |---|---|
@@ -171,8 +171,8 @@ Farben per CSS-Variablen `--rex-echarts-metric-*` anpassbar.
 
 | Recht | Sieht |
 |---|---|
-| `echarts[]` | die **Galerie** – Diagramme mit einfachen Beschreibungen, ohne Code (z. B. für Redakteure, zum Stöbern) |
-| `echarts[developer]` | zusätzlich Code-Beispiele und technische Hinweise in der Galerie, die **Demo** und das **Readme** |
+| `echarts[]` | die Seite **Beispiele** – Diagramme mit einfachen Beschreibungen, ohne Code (z. B. für Redakteure, zum Stöbern) |
+| `echarts[developer]` | zusätzlich Code und technische Hinweise zu jedem Beispiel, den Abschnitt **Für Entwickler** (PHP-API, YForm, GeoJSON-Karten) und das **Readme** |
 | Admin | alles, dazu die **Einstellungen** und die optionalen Demo-Daten |
 
 ### 3) Manueller Asset-Fallback (nur falls nötig)

@@ -23,6 +23,7 @@ page:
     demo:
       title: 'translate:echarts_demo'
       perm: 'echarts[developer]'
+      hidden: true
     readme:
       title: 'translate:echarts_readme'
       perm: 'echarts[developer]'

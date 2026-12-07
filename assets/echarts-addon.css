@@ -283,3 +283,10 @@ body.rex-theme-dark .rex-echarts-metric {
   outline: 2px solid #1f4f7a;
   outline-offset: 2px;
 }
+
+/* Seite „Beispiele“: Abschnitt für Entwickler */
+.echarts-developer-title {
+  margin: 40px 0 8px;
+  padding-top: 20px;
+  border-top: 3px solid #324050;
+}

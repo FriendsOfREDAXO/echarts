@@ -167,7 +167,7 @@ echarts_demo_example_fvn_note = Hinweis: Das ist eine datengetriebene Näherung 
 echarts_demo_fvn_chart_title = FVN-Fußballkreise (Näherung)
 echarts_demo_fvn_series_title = Vereine je FVN-Kreis
 
-echarts_gallery = Galerie
+echarts_gallery = Beispiele
 echarts_gallery_intro = Allgemeine Bausteine für Websites und Backend-Dashboards – jeweils mit kopierbarem Code. Neu in 1.1: Daten aus einer HTML-Tabelle (<code>_echartsAddon.table</code>), Karten aus GeoJSON-Dateien (<code>maps</code> + <code>ChartRenderer::map()</code>), Zahlenformat nach Sprache (<code>numberLocale</code>), Barrierefreiheit (<code>a11y</code>, <code>dataTable</code>), Farben aus CSS-Variablen (<code>paletteFromCss</code>) und Kennzahl-Kacheln (<code>ChartRenderer::metric()</code>). Bei „Bewegung reduzieren“ im Betriebssystem laufen alle Diagramme ohne Animation.
 echarts_gallery_table_title = Diagramm aus einer HTML-Tabelle
 echarts_gallery_table_dev = Redakteure pflegen eine normale Tabelle; das Diagramm liest sie beim Anzeigen (erste Zeile = Reihen, erste Spalte = Kategorien, Zahlen im deutschen oder englischen Format). Die Tabelle bleibt im Inhalt – als Alternative für Screenreader und ohne JavaScript. <code>tableStack</code> stapelt, <code>tableHorizontal</code> dreht, <code>tableSeriesType</code> wählt <code>bar</code> oder <code>line</code>.
@@ -214,3 +214,5 @@ echarts_gallery_responsive_desc = Das Diagramm passt sich an: Auf dem Handy rüc
 echarts_gallery_morph_title = Karte ↔ Rangliste
 echarts_gallery_morph_desc = Dieselben Zahlen einmal als Karte, einmal als sortierte Rangliste – ein Klick auf die Knöpfe verwandelt die Regionen in Balken und zurück. Die Karte zeigt, wo etwas ist, die Rangliste, wer vorne liegt.
 echarts_gallery_morph_dev = <code>_echartsAddon.views</code>: Liste von Ansichten mit <code>label</code> und <code>option</code> (nur der Unterschied zu den gemeinsamen Optionen). Gleiche Namen der Datenpunkte, gleiche Reihen-<code>id</code> und <code>universalTransition</code> ergeben den Morph; funktioniert genauso mit <code>ChartRenderer::map('world')</code> und Ländern.
+echarts_developer_title = Für Entwickler
+echarts_developer_intro = PHP-API (<code>PresetFactory</code>, <code>DataResolver</code>), Live-Daten aus YForm, Karten aus GeoJSON-Dateien und Umschalten mit SVG-Export – jeweils mit kopierbarem Code. Nur mit dem Recht <code>echarts[developer]</code> sichtbar.

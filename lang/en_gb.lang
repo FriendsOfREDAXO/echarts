@@ -167,7 +167,7 @@ echarts_demo_example_fvn_note = Note: This is a data-driven approximation based 
 echarts_demo_fvn_chart_title = FVN football circles (approximation)
 echarts_demo_fvn_series_title = Clubs per FVN circle
 
-echarts_gallery = Gallery
+echarts_gallery = Examples
 echarts_gallery_intro = General building blocks for websites and backend dashboards – each with copyable code. New in 1.1: data from an HTML table (<code>_echartsAddon.table</code>), maps from GeoJSON files (<code>maps</code> + <code>ChartRenderer::map()</code>), number format per language (<code>numberLocale</code>), accessibility (<code>a11y</code>, <code>dataTable</code>), colours from CSS variables (<code>paletteFromCss</code>) and metric tiles (<code>ChartRenderer::metric()</code>). With “reduce motion” enabled in the operating system, all charts render without animation.
 echarts_gallery_table_title = Chart from an HTML table
 echarts_gallery_table_dev = Editors maintain an ordinary table; the chart reads it when displayed (first row = series, first column = categories, numbers in German or English format). The table stays in the content – as an alternative for screen readers and without JavaScript. <code>tableStack</code> stacks, <code>tableHorizontal</code> rotates, <code>tableSeriesType</code> selects <code>bar</code> or <code>line</code>.
@@ -214,3 +214,5 @@ echarts_gallery_responsive_desc = The chart adapts: on a phone the legend moves 
 echarts_gallery_morph_title = Map ↔ ranking
 echarts_gallery_morph_desc = The same figures as a map and as a sorted ranking – clicking the buttons turns the regions into bars and back. The map shows where something is, the ranking who is ahead.
 echarts_gallery_morph_dev = <code>_echartsAddon.views</code>: a list of views with <code>label</code> and <code>option</code> (only what differs from the shared options). Same data point names, the same series <code>id</code> and <code>universalTransition</code> create the morph; works the same with <code>ChartRenderer::map('world')</code> and countries.
+echarts_developer_title = For developers
+echarts_developer_intro = PHP API (<code>PresetFactory</code>, <code>DataResolver</code>), live data from YForm, maps from GeoJSON files and switching views with SVG export – each with copyable code. Only visible with the permission <code>echarts[developer]</code>.

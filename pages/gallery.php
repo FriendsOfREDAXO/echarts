@@ -86,6 +86,9 @@ echo '<ul class="list-inline">';
 foreach ($sections as $key => $msg) {
     echo '<li><a href="#gallery-' . $key . '">' . rex_i18n::msg($msg) . '</a></li>';
 }
+if ($developer) {
+    echo '<li><a href="#echarts-developer"><strong>' . rex_i18n::msg('echarts_developer_title') . '</strong></a></li>';
+}
 echo '</ul>';
 
 /* 1 – Tabelle → Diagramm ------------------------------------------------------------------- */
@@ -507,3 +510,13 @@ $responsiveOptions = [
 $show('responsive', ChartRenderer::render($responsiveOptions, 360), $code($responsiveOptions, 360));
 
 echo '</div>';
+
+/* Für Entwickler: PHP-API, YForm-Demodaten, Karten aus GeoJSON, Umschalten mit SVG-Export (früher eigene Seite „Demo“) */
+if ($developer) {
+    echo '<h2 id="echarts-developer" class="echarts-developer-title">' . rex_i18n::msg('echarts_developer_title') . '</h2>';
+    echo '<p class="text-muted">' . rex_i18n::rawMsg('echarts_developer_intro') . '</p>';
+    // eigener Gültigkeitsbereich, damit sich die Variablen beider Teile nicht überschreiben
+    (static function (): void {
+        require __DIR__ . '/gallery.developer.php';
+    })();
+}

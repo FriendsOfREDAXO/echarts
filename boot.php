@@ -50,7 +50,8 @@ if (\rex::isBackend() && \rex::getUser()) {
         'token' => $pdfExportToken->getValue(),
     ]);
 
-    if (\rex_be_controller::getCurrentPage() === 'echarts/demo') {
+    // Skripte des Entwickler-Abschnitts der Seite „Beispiele“ (früher eigene Demo-Seite)
+    if (\rex_be_controller::getCurrentPage() === 'echarts/gallery' && \rex::getUser()->hasPerm('echarts[developer]')) {
         \rex_view::addJsFile($versionedUrl('echarts-demo-geo.js'));
         \rex_view::addJsFile($versionedUrl('echarts-demo-switcher.js'));
         \rex_view::setJsProperty('echarts_demo', true);

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unveröffentlicht
+
+- Galerie und Demo zu einer Seite **Beispiele** zusammengelegt: oben die Beispiele für alle mit `echarts[]`, darunter der Abschnitt **Für Entwickler** (PHP-API, YForm-Demodaten und Live-Chart, Karten aus GeoJSON, Umschalten mit SVG-Export), nur mit `echarts[developer]`
+- Die alte Adresse `page=echarts/demo` leitet auf den Entwickler-Abschnitt weiter
+
 ## 1.2.0 (2026-12-06)
 
 - `_echartsAddon.drilldown`: verschachtelte Diagramme – Klick auf einen Wert öffnet die Ebene darunter, animiert per `universalTransition` (`groupId`/`childGroupId`), auch mit Wechsel der Diagrammart (z. B. Säulen → Ring); Pfadleiste aus echten Knöpfen (tastaturbedienbar), Datentabelle folgt der Ebene

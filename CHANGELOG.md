@@ -1,9 +1,10 @@
 # Changelog
 
-## Unveröffentlicht
+## 1.3.0 (2026-12-14)
 
 - Galerie und Demo zu einer Seite **Beispiele** zusammengelegt: oben die Beispiele für alle mit `echarts[]`, darunter der Abschnitt **Für Entwickler** (PHP-API, YForm-Demodaten und Live-Chart, Karten aus GeoJSON, Umschalten mit SVG-Export), nur mit `echarts[developer]`
 - Die alte Adresse `page=echarts/demo` leitet auf den Entwickler-Abschnitt weiter
+- Einstellungen: Der Speichern-Knopf zeigte `[translate:save]` statt „Speichern“ – jetzt mit dem Core-Text `form_save`
 
 ## 1.2.0 (2026-12-06)
 

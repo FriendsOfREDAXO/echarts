@@ -34,7 +34,7 @@ echo rex_i18n::msg('echarts_settings_auto_assets');
 echo '</label>';
 echo '</div>';
 echo '<p class="help-block">' . rex_i18n::msg('echarts_settings_auto_assets_notice') . '</p>';
-echo '<button type="submit" class="btn btn-primary">' . rex_i18n::msg('save') . '</button>';
+echo '<button type="submit" class="btn btn-primary">' . rex_i18n::msg('form_save') . '</button>';
 echo '</form>';
 echo '</div>';
 echo '</div>';
